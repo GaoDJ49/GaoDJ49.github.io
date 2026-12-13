@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoGuide · 车型参数与选购参考</title>
+<meta name="description" content="输入常见车型，快速查看参数、优缺点与参考价格。">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;600;700;900&display=swap">
+<style>
+/* ===================== 设计令牌 ===================== */
+:root{
+  --bg:#f5f5f7;
+  --bg-soft:#ffffff;
+  --ink:#1d1d1f;
+  --ink-2:#3a3a3c;
+  --ink-3:#6e6e73;
+  --line:#e8e8ed;
+  --accent:#0071e3;
+  --accent-soft:#e8f1fc;
+  --good:#1f9d66;
+  --good-soft:#e7f5ee;
+  --bad:#d94848;
+  --bad-soft:#fbeaea;
+  --radius:20px;
+  --radius-sm:14px;
+  --shadow:0 10px 30px rgba(0,0,0,.10);
+  --shadow-hover:0 22px 48px rgba(0,0,0,.16);
+  --maxw:1180px;
+  --font:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+img{display:block;max-width:100%}
+button{font-family:var(--font);cursor:pointer;border:none;background:none}
+a{color:inherit;text-decoration:none}
+input{font-family:var(--font)}
+
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+
+/* ===================== 顶部导航 ===================== */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:60;
+  backdrop-filter:saturate(180%) blur(18px);
+  -webkit-backdrop-filter:saturate(180%) blur(18px);
+  background:rgba(245,245,247,.72);
+  border-bottom:1px solid rgba(0,0,0,.06);
+}
+.nav-inner{max-width:var(--maxw);margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:.02em}
+.logo-mark{width:28px;height:28px;border-radius:9px;background:var(--ink);display:flex;align-items:center;justify-content:center;color:#fff}
+.nav-links{display:flex;gap:28px;font-size:14px;color:var(--ink-2)}
+.nav-links a{padding:6px 2px;transition:color .2s}
+.nav-links a:hover{color:var(--accent)}
+.nav-cta{font-size:14px;color:#fff;background:var(--accent);padding:8px 18px;border-radius:999px;transition:transform .2s,background .2s}
+.nav-cta:hover{background:#0077ed;transform:scale(1.05)}
+
+/* ===================== Hero ===================== */
+.hero{position:relative;min-height:92vh;display:flex;align-items:center;overflow:hidden;color:#fff}
+.hero-bg{position:absolute;inset:0;z-index:0}
+.hero-bg img{width:100%;height:115%;object-fit:cover;transform:translateY(0);will-change:transform}
+.hero-mask{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,12,.55) 0%,rgba(10,10,12,.35) 45%,rgba(10,10,12,.72) 100%)}
+.hero-inner{position:relative;z-index:2;width:100%;padding:120px 0 80px}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.8);margin-bottom:22px}
+.hero-eyebrow::before{content:"";width:28px;height:1px;background:rgba(255,255,255,.7)}
+.hero h1{font-size:clamp(38px,6vw,64px);font-weight:700;line-height:1.12;letter-spacing:-.01em;max-width:760px}
+.hero p.lead{margin-top:20px;font-size:clamp(16px,2vw,20px);color:rgba(255,255,255,.86);max-width:560px;font-weight:300}
+
+/* 搜索框 */
+.search-box{position:relative;margin-top:36px;max-width:620px}
+.search-field{
+  display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.95);
+  border-radius:18px;padding:6px 6px 6px 20px;box-shadow:var(--shadow);
+  transition:box-shadow .25s,transform .25s;
+}
+.search-field:focus-within{box-shadow:var(--shadow-hover);transform:scale(1.01)}
+.search-field svg{flex:none;color:var(--ink-3)}
+.search-field input{flex:1;border:none;outline:none;background:transparent;font-size:17px;color:var(--ink);padding:12px 0}
+.search-field input::placeholder{color:var(--ink-3)}
+.search-btn{background:var(--accent);color:#fff;font-size:15px;font-weight:500;padding:13px 24px;border-radius:14px;transition:transform .2s,background .2s}
+.search-btn:hover{background:#0077ed;transform:scale(1.04)}
+.suggest{
+  position:absolute;left:0;right:0;top:calc(100% + 10px);background:#fff;border-radius:18px;
+  box-shadow:var(--shadow-hover);overflow:hidden;z-index:30;display:none;
+}
+.suggest.open{display:block;animation:pop .18s ease}
+.suggest-item{display:flex;align-items:center;gap:14px;padding:13px 20px;cursor:pointer;transition:background .15s}
+.suggest-item:hover,.suggest-item.active{background:var(--bg)}
+.suggest-item .si-img{width:54px;height:38px;border-radius:9px;object-fit:cover;flex:none}
+.suggest-item .si-name{font-weight:600;font-size:15px}
+.suggest-item .si-meta{font-size:12px;color:var(--ink-3)}
+.suggest-empty{padding:18px 20px;color:var(--ink-3);font-size:14px}
+
+/* 快捷标签 */
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.chip{
+  font-size:13px;color:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.35);
+  padding:8px 16px;border-radius:999px;transition:all .2s;background:rgba(255,255,255,.06);
+}
+.chip:hover{background:#fff;color:var(--ink);border-color:#fff;transform:scale(1.06)}
+
+/* ===================== 通用区块 ===================== */
+section.block{padding:96px 0}
+.sec-head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:40px;flex-wrap:wrap}
+.sec-head h2{font-size:clamp(28px,3.4vw,40px);font-weight:700;letter-spacing:-.01em;line-height:1.15}
+.sec-head p{color:var(--ink-3);max-width:420px;font-size:15px}
+
+/* 筛选 */
+.filters{display:flex;flex-wrap:wrap;gap:10px}
+.filter-chip{
+  font-size:14px;color:var(--ink-2);background:#fff;border:1px solid var(--line);
+  padding:9px 18px;border-radius:999px;transition:all .2s;
+}
+.filter-chip:hover{transform:scale(1.05);border-color:var(--ink-3)}
+.filter-chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* ===================== 车型卡片网格 ===================== */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:26px}
+.card{
+  background:var(--bg-soft);border-radius:var(--radius);overflow:hidden;cursor:pointer;
+  box-shadow:0 2px 12px rgba(0,0,0,.06);transition:transform .32s cubic-bezier(.2,.8,.2,1),box-shadow .32s;
+  display:flex;flex-direction:column;
+}
+.card:hover{transform:translateY(-8px) scale(1.025);box-shadow:var(--shadow-hover)}
+.card-media{position:relative;aspect-ratio:4/3;overflow:hidden}
+.card-media img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.card:hover .card-media img{transform:scale(1.08)}
+.card-tag{
+  position:absolute;top:16px;left:16px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);
+  font-size:12px;font-weight:500;color:var(--ink-2);padding:6px 12px;border-radius:999px;
+}
+.card-body{padding:22px 22px 24px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card-brand{font-size:12px;color:var(--ink-3);letter-spacing:.08em;text-transform:uppercase}
+.card-name{font-size:20px;font-weight:600;letter-spacing:-.01em}
+.card-desc{font-size:14px;color:var(--ink-3);flex:1}
+.card-foot{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.price{font-size:18px;font-weight:700;color:var(--ink)}
+.price small{font-size:12px;font-weight:400;color:var(--ink-3)}
+.card-arrow{width:36px;height:36px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:all .25s;color:var(--ink-2)}
+.card:hover .card-arrow{background:var(--accent);color:#fff;transform:scale(1.12)}
+
+/* ===================== 详情视图 ===================== */
+.view{display:none}
+.view.active{display:block}
+.detail-hero{position:relative;padding:130px 0 0;overflow:hidden}
+.detail-back{
+  display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--ink-2);margin-bottom:24px;
+  padding:9px 16px;border-radius:999px;background:#fff;border:1px solid var(--line);transition:all .2s;
+}
+.detail-back:hover{transform:scale(1.05);border-color:var(--ink-3)}
+.detail-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:start}
+.detail-img{border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);position:relative}
+.detail-img img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.detail-info{display:flex;flex-direction:column;gap:22px}
+.detail-eyebrow{font-size:13px;color:var(--ink-3);letter-spacing:.14em;text-transform:uppercase}
+.detail-title{font-size:clamp(30px,3.6vw,42px);font-weight:700;line-height:1.12;letter-spacing:-.01em}
+.detail-highlight{font-size:16px;color:var(--ink-2);font-weight:300}
+.detail-price-box{background:var(--ink);color:#fff;border-radius:var(--radius);padding:24px 26px}
+.detail-price-box .label{font-size:12px;color:rgba(255,255,255,.6);letter-spacing:.1em}
+.detail-price-box .price{color:#fff;font-size:30px;font-weight:700;margin-top:4px}
+.detail-price-box .note{font-size:12px;color:rgba(255,255,255,.55);margin-top:6px}
+
+/* 参数表 */
+.spec-panel{background:#fff;border-radius:var(--radius);padding:28px;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+.spec-panel h3{font-size:17px;font-weight:600;margin-bottom:18px}
+.spec-list{display:grid;grid-template-columns:1fr 1fr;gap:16px 28px}
+.spec-item{display:flex;flex-direction:column;gap:3px}
+.spec-item .k{font-size:12px;color:var(--ink-3)}
+.spec-item .v{font-size:15px;font-weight:500}
+
+/* 优缺点 */
+.pros-cons{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:26px}
+.pc-card{border-radius:var(--radius);padding:26px}
+.pc-card.good{background:var(--good-soft)}
+.pc-card.bad{background:var(--bad-soft)}
+.pc-card h3{font-size:16px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.pc-card ul{list-style:none;display:flex;flex-direction:column;gap:12px}
+.pc-card li{display:flex;gap:10px;font-size:14px;color:var(--ink-2);line-height:1.55}
+.pc-icon{flex:none;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.good .pc-icon{background:var(--good);color:#fff}
+.bad .pc-icon{background:var(--bad);color:#fff}
+.suitable{margin-top:26px;background:var(--accent-soft);border-radius:var(--radius);padding:22px 26px;font-size:15px;color:var(--ink-2)}
+.suitable strong{color:var(--accent)}
+
+/* ===================== 说明 / 页脚 ===================== */
+.about{background:#fff;border-top:1px solid var(--line)}
+.about-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+.about-card h4{font-size:16px;font-weight:600;margin-bottom:10px}
+.about-card p{font-size:14px;color:var(--ink-3)}
+footer.site{padding:34px 0;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px}
+footer.site .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* ===================== 滚动进场动效 ===================== */
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@keyframes pop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* ===================== 响应式 ===================== */
+@media (max-width:880px){
+  .detail-grid{grid-template-columns:1fr}
+  .pros-cons{grid-template-columns:1fr}
+  .about-grid{grid-template-columns:1fr}
+  .nav-links{display:none}
+}
+@media (max-width:560px){
+  .wrap{padding:0 18px}
+  section.block{padding:64px 0}
+  .spec-list{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr}
+  .search-field input{font-size:15px}
+  .search-btn{padding:12px 16px}
+}
+
+/* 减少动态偏好 */
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== 导航 ===================== -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="#home">
+      <span class="logo-mark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.5-4.5A2 2 0 018.4 5h7.2a2 2 0 011.9 1.5L19 11"/><path d="M4 11h16v5h-2.5"/><circle cx="7.5" cy="16" r="1.8"/><circle cx="16.5" cy="16" r="1.8"/></svg>
+      </span>
+      AutoGuide
+    </a>
+    <div class="nav-links">
+      <a href="#home" data-nav="home">热门车型</a>
+      <a href="#home" data-nav="filters">按类型筛选</a>
+      <a href="#home" data-nav="about">选购说明</a>
+    </div>
+    <button class="nav-cta" id="navSearch">搜车型</button>
+  </div>
+</nav>
+
+<!-- ===================== 主页视图 ===================== -->
+<div class="view active" id="view-home">
+
+  <!-- Hero -->
+  <header class="hero" id="home">
+    <div class="hero-bg" id="heroBg"><img src="https://aka.doubaocdn.com/s/r0aP6KRx3I" alt="影棚中的纯电轿跑"></div>
+    <div class="hero-mask"></div>
+    <div class="hero-inner wrap">
+      <span class="hero-eyebrow">Car Buying Reference</span>
+      <h1>选车之前，先把参数、优缺点看清楚。</h1>
+      <p class="lead">输入车型名称，快速查看级别、核心参数、参考价格与真实优缺点，辅助你做对比。</p>
+
+      <div class="search-box">
+        <div class="search-field">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input type="text" id="searchInput" placeholder="试试：Model 3、小米 SU7、理想 L7、思域…" autocomplete="off">
+          <button class="search-btn" id="searchBtn">查询</button>
+        </div>
+        <div class="suggest" id="suggest"></div>
+      </div>
+
+      <div class="chips" id="chips"></div>
+    </div>
+  </header>
+
+  <!-- 车型库 -->
+  <section class="block" id="filters">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <h2>热门车型</h2>
+          <p>覆盖纯电、燃油与增程，轿车与 SUV。点击卡片查看完整参数与优缺点。</p>
+        </div>
+        <div class="filters" id="filtersBar"></div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <!-- 说明 -->
+  <section class="block about" id="about">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2>选购前，先读这三点</h2>
+      </div>
+      <div class="about-grid">
+        <div class="about-card reveal">
+          <h4>参数为参考整理</h4>
+          <p>页面参数依据公开资料整理，不同年款、配置版本存在差异，正式购车请以官方公布与实车配置单为准。</p>
+        </div>
+        <div class="about-card reveal">
+          <h4>优缺点基于共性口碑</h4>
+          <p>优缺点反映该车型较普遍的使用反馈，个体体验会因驾驶习惯、路况与配置版本不同而有所差别。</p>
+        </div>
+        <div class="about-card reveal">
+          <h4>价格随市场波动</h4>
+          <p>参考价为指导价区间，实际成交价受地区、优惠、金融政策与选装影响，建议到当地经销商处询价。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== 详情视图 ===================== -->
+<div class="view" id="view-detail">
+  <div class="detail-hero wrap">
+    <button class="detail-back" id="backBtn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      返回车型库
+    </button>
+    <div class="detail-grid" id="detailGrid"></div>
+  </div>
+</div>
+
+<footer class="site">
+  <div class="wrap">
+    <span>AutoGuide · 车型参数与选购参考（静态演示站点）</span>
+    <span>数据仅供对比参考，不构成购车建议</span>
+  </div>
+</footer>
+
+<script>
+/* =====================================================================
+ * 车型数据库（参数与价格为公开资料整理的参考值，仅供对比）
+ * =================================================================== */
+const CARS = [
+  {
+    id:"xiaomi-su7",
+    brand:"小米汽车", name:"SU7", aliases:["小米","su7","小米su7"],
+    segment:"中型纯电轿跑", powerType:"纯电动",
+    price:"21.59 – 29.99 万元",
+    image:"https://aka.doubaocdn.com/s/4JwmvSnzKL",
+    highlight:"流线轿跑造型，智能座舱与生态联动，兼顾驾驶乐趣与日常通勤。",
+    specs:[
+      {k:"动力形式", v:"纯电动（单电机 / 双电机）"},
+      {k:"最大功率", v:"220 – 495 kW"},
+      {k:"零百加速", v:"2.78 – 5.28 秒"},
+      {k:"CLTC 续航", v:"700 – 800 km"},
+      {k:"车身轴距", v:"3000 mm"},
+      {k:"座位数", v:"5 座"}
+    ],
+    pros:["外观运动、风阻系数低，轿跑姿态出挑","座舱智能化与手机生态联动流畅","底盘与操控调校扎实，驾驶质感好","续航与快充补能表现均衡"],
+    cons:["溜背造型压缩了后排头部空间","品牌售后与网点仍在完善阶段","热门配置交付周期存在波动"],
+    suitable:"追求智能座舱与驾驶乐趣、喜欢运动轿跑的年轻用户。"
+  },
+  {
+    id:"tesla-model3",
+    brand:"特斯拉", name:"Model 3", aliases:["model3","model 3","特斯拉3","毛豆3"],
+    segment:"中型纯电轿车", powerType:"纯电动",
+    price:"23.55 – 33.95 万元",
+    image:"https://aka.doubaocdn.com/s/2MeilMDpTd",
+    highlight:"三电效率与补能网络成熟，操控线性，辅助驾驶体验口碑突出。",
+    specs:[
+      {k:"动力形式", v:"纯电动（后驱 / 四驱）"},
+      {k:"最大功率", v:"194 – 357 kW"},
+      {k:"零百加速", v:"3.3 – 6.1 秒"},
+      {k:"CLTC 续航", v:"606 – 713 km"},
+      {k:"车身轴距", v:"2875 mm"},
+      {k:"座位数", v:"5 座"}
+    ],
+    pros:["电耗控制优秀，续航达成率高","超充网络覆盖成熟，补能方便","辅助驾驶与车辆交互体验口碑好","动力响应线性，操控轻快"],
+    cons:["内饰极简，装饰与材质偏素","悬挂调校偏硬，过减速带颠簸明显","高速与路噪隔音一般","部分配置细节存在争议"],
+    suitable:"看重三电效率、充电网络与驾驶辅助体验的用户。"
+  },
+  {
+    id:"byd-seal-ev",
+    brand:"比亚迪", name:"海豹 EV", aliases:["海豹","seal","比亚迪海豹"],
+    segment:"中型纯电轿跑", powerType:"纯电动",
+    price:"17.59 – 27.98 万元",
+    image:"https://aka.doubaocdn.com/s/AyGa2I5yGO",
+    highlight:"CTB 电池车身一体化架构，刀片电池安全口碑好，配置与性价比突出。",
+    specs:[
+      {k:"动力形式", v:"纯电动（单电机 / 双电机）"},
+      {k:"最大功率", v:"150 – 390 kW"},
+      {k:"零百加速", v:"3.8 – 5.9 秒"},
+      {k:"CLTC 续航", v:"550 – 700 km"},
+      {k:"车身轴距", v:"2920 mm"},
+      {k:"座位数", v:"5 座"}
+    ],
+    pros:["e平台 3.0 与 CTB 架构，车身刚性扎实","刀片电池安全与口碑表现稳定","配置丰富，同价位性价比高","空间宽敞，家用与通勤兼顾"],
+    cons:["车机系统偶有卡顿","高速风噪与胎噪略明显","内饰质感仍有进阶空间"],
+    suitable:"预算有限，又想要纯电轿跑造型与大空间的家庭用户。"
+  },
+  {
+    id:"nio-et5",
+    brand:"蔚来", name:"ET5", aliases:["et5","nio","蔚来et5"],
+    segment:"中型纯电轿跑", powerType:"纯电动",
+    price:"29.80 – 35.60 万元",
+    image:"https://aka.doubaocdn.com/s/AjfE2rvChA",
+    highlight:"支持换电补能，座舱用料与静音表现高级，服务体系完善。",
+    specs:[
+      {k:"动力形式", v:"纯电动（可换电）"},
+      {k:"最大功率", v:"210 – 360 kW"},
+      {k:"零百加速", v:"4.0 – 7.5 秒"},
+      {k:"CLTC 续航", v:"560 – 710 km（可换电升级）"},
+      {k:"车身轴距", v:"2888 mm"},
+      {k:"座位数", v:"5 座"}
+    ],
+    pros:["换电补能快捷，里程焦虑低","座舱用料、静谧性与乘坐质感高级","车主服务体系完善","双电机版本动力从容"],
+    cons:["整车偏重，能耗受影响","起售价偏高，电池租用另有月费","后排空间中规中矩"],
+    suitable:"重视服务体验、补能灵活性与车内高级感的用户。"
+  },
+  {
+    id:"li-l7",
+    brand:"理想汽车", name:"L7", aliases:["理想l7","l7","理想"],
+    segment:"中大型增程 SUV", powerType:"增程",
+    price:"31.98 – 37.98 万元",
+    image:"https://aka.doubaocdn.com/s/UU4dNaqCsb",
+    highlight:"大五座宽敞空间，后排娱乐体验舒适，增程方案无续航焦虑。",
+    specs:[
+      {k:"动力形式", v:"1.5T 增程器 + 双电机四驱"},
+      {k:"系统功率", v:"330 kW"},
+      {k:"零百加速", v:"5.3 秒"},
+      {k:"纯电 / 综合续航", v:"CLTC 210 km / 1300 km+"},
+      {k:"车身轴距", v:"3005 mm"},
+      {k:"座位数", v:"5 座"}
+    ],
+    pros:["大五座空间宽敞，乘坐舒适性好","后排屏幕与家庭配置齐全","增程方案长途无续航焦虑","底盘滤震与隔音偏向舒适"],
+    cons:["车重较大，能耗受影响","亏电状态下油耗偏高","驾驶操控偏舒适取向，运动感一般"],
+    suitable:"多孩家庭、经常长途出行、重视后排舒适体验的用户。"
+  },
+  {
+    id:"aito-m7",
+    brand:"问界", name:"M7", aliases:["问界m7","m7","aito"],
+    segment:"中大型增程 SUV", powerType:"增程",
+    price:"24.98 – 37.98 万元",
+    image:"https://aka.doubaocdn.com/s/zFVdg4AAyz",
+    highlight:"智能驾驶与车机联动能力强，空间实用，增程方案性价比突出。",
+    specs:[
+      {k:"动力形式", v:"1.5T 增程器 + 后驱 / 双电机"},
+      {k:"系统功率", v:"200 – 330 kW"},
+      {k:"零百加速", v:"4.8 – 7.8 秒"},
+      {k:"纯电 / 综合续航", v:"CLTC 160 – 255 km / 1200 km+"},
+      {k:"车身轴距", v:"2820 mm"},
+      {k:"座位数", v:"5 / 6 座"}
+    ],
+    pros:["高阶智驾与车机交互能力强","空间实用，座椅布局灵活","增程方案兼顾城市用电与长途用油","同价位配置与性价比突出"],
+    cons:["6 座版第三排较为局促","车身静谧性表现一般","部分做工细节仍待打磨"],
+    suitable:"看重智能驾驶、家庭实用与性价比的用户。"
+  },
+  {
+    id:"bmw-3series",
+    brand:"宝马", name:"3 系", aliases:["3系","宝马3系","bmw3","三系"],
+    segment:"中型运动轿车", powerType:"燃油",
+    price:"29.99 – 39.99 万元",
+    image:"https://aka.doubaocdn.com/s/ZMxXH0wCIv",
+    highlight:"后驱布局保留驾驶乐趣，动力总成成熟，品牌与保值率口碑扎实。",
+    specs:[
+      {k:"动力形式", v:"2.0T 涡轮增压（高低功率）"},
+      {k:"最大功率", v:"115 – 180 kW"},
+      {k:"零百加速", v:"6.2 – 9.0 秒"},
+      {k:"变速箱", v:"8 速手自一体"},
+      {k:"综合油耗", v:"6.9 – 8.0 L/100km"},
+      {k:"座位数", v:"5 座"}
+    ],
+    pros:["后驱操控乐趣足，转向跟随性好","动力总成成熟可靠，变速箱平顺","品牌认知度与保值率口碑好","底盘调校兼顾运动与舒适"],
+    cons:["内饰豪华感与同价位竞品相比一般","低速跟车偶有顿挫","长轴版本为主，配置性价比一般"],
+    suitable:"热爱驾驶、看重品牌调性与操控质感的用户。"
+  },
+  {
+    id:"benz-cclass",
+    brand:"奔驰", name:"C 级", aliases:["c级","奔驰c级","benz c","c260"],
+    segment:"中型豪华轿车", powerType:"燃油",
+    price:"33.48 – 41.98 万元",
+    image:"https://aka.doubaocdn.com/s/E7qBJukbiz",
+    highlight:"内饰氛围与豪华感突出，乘坐平顺舒适，品牌形象优雅体面。",
+    specs:[
+      {k:"动力形式", v:"1.5T + 48V 轻混"},
+      {k:"最大功率", v:"125 – 150 kW"},
+      {k:"零百加速", v:"7.7 – 9.0 秒"},
+      {k:"变速箱", v:"9 速手自一体"},
+      {k:"综合油耗", v:"7.0 – 8.2 L/100km"},
+      {k:"座位数", v:"5 座"}
+    ],
+    pros:["内饰氛围灯与豪华质感强","乘坐平顺，滤震与静音到位","品牌形象优雅，商务场合体面","座椅舒适性表现较好"],
+    cons:["动力参数偏保守，加速平淡","起步价格较高","后排中间地台凸起明显","后期养护成本较高"],
+    suitable:"注重豪华氛围、乘坐舒适与商务体面的用户。"
+  },
+  {
+    id:"honda-civic",
+    brand:"本田", name:"思域", aliases:["思域","civic","本田思域"],
+    segment:"紧凑型运动轿车", powerType:"燃油",
+    price:"11.99 – 16.99 万元",
+    image:"https://aka.doubaocdn.com/s/b1BXddmZ5d",
+    highlight:"动力轻快、省油省心，改装文化丰富，用车成本低、保值率高。",
+    specs:[
+      {k:"动力形式", v:"1.5T 涡轮增压（高低功率）"},
+      {k:"最大功率", v:"92 – 134 kW"},
+      {k:"零百加速", v:"7.8 – 10.5 秒"},
+      {k:"变速箱", v:"CVT / 6 速手动"},
+      {k:"综合油耗", v:"5.9 – 6.6 L/100km"},
+      {k:"座位数", v:"5 座"}
+    ],
+    pros:["动力响应轻快，起步灵活","省油省心，保养成本低","改装文化成熟，玩法丰富","保值率高，转手折价小"],
+    cons:["隔音偏薄，高速风噪明显","内饰塑料感较强","底盘偏硬，颠簸过滤一般","后排中间乘坐舒适度一般"],
+    suitable:"预算有限、喜欢年轻运动风格的首购用户。"
+  },
+  {
+    id:"toyota-camry",
+    brand:"丰田", name:"凯美瑞", aliases:["凯美瑞","camry","丰田凯美瑞"],
+    segment:"中型家用轿车", powerType:"燃油",
+    price:"17.98 – 23.98 万元",
+    image:"https://aka.doubaocdn.com/s/ViciU9D4jB",
+    highlight:"可靠性与保值率口碑出色，平顺省油，售后网点多，中庸好开。",
+    specs:[
+      {k:"动力形式", v:"2.0L / 2.5L / 2.5L 双擎"},
+      {k:"最大功率", v:"130 – 139 kW"},
+      {k:"变速箱", v:"CVT / 8AT / E-CVT"},
+      {k:"双擎油耗", v:"约 4.2 L/100km"},
+      {k:"车身轴距", v:"2825 mm"},
+      {k:"座位数", v:"5 座"}
+    ],
+    pros:["可靠性高，长期使用省心","平顺省油，双擎版本能耗低","售后网点多，保养方便","驾驶视野好，中庸舒适易上手"],
+    cons:["动力输出平淡，缺乏激情","内饰设计保守","车机反应与功能一般","操控乐趣有限"],
+    suitable:"追求省心耐用、长期家用、不追求激烈驾驶的用户。"
+  }
+];
+
+/* =====================================================================
+ * 状态与工具
+ * =================================================================== */
+const state = { filter:"全部", keyword:"" };
+const $ = (sel)=>document.querySelector(sel);
+
+function normalize(s){return String(s).toLowerCase().replace(/[\s-]/g,"");}
+
+function matchCar(car, kw){
+  if(!kw) return true;
+  const hay = [car.brand, car.name, car.segment, car.powerType, ...car.aliases].map(normalize).join(" ");
+  return normalize(kw).split(/\s+/).every(t=>hay.includes(t));
+}
+
+function filterCars(){
+  return CARS.filter(c=>{
+    const okType = state.filter==="全部" || c.powerType===state.filter || c.segment.includes(state.filter);
+    return okType && matchCar(c, state.keyword);
+  });
+}
+
+/* =====================================================================
+ * 渲染：快捷标签 / 筛选条 / 卡片网格
+ * =================================================================== */
+function renderChips(){
+  const hot = CARS.slice(0,5);
+  $("#chips").innerHTML = hot.map(c=>
+    `<button class="chip" data-id="${c.id}">${c.brand} ${c.name}</button>`
+  ).join("");
+  document.querySelectorAll(".chip").forEach(ch=>{
+    ch.addEventListener("click",()=>openDetail(ch.dataset.id));
+  });
+}
+
+function renderFilters(){
+  const types = ["全部","纯电动","增程","燃油","SUV"];
+  $("#filtersBar").innerHTML = types.map(t=>
+    `<button class="filter-chip ${state.filter===t?"on":""}" data-f="${t}">${t}</button>`
+  ).join("");
+  document.querySelectorAll(".filter-chip").forEach(b=>{
+    b.addEventListener("click",()=>{
+      state.filter = b.dataset.f;
+      renderFilters(); renderGrid();
+    });
+  });
+}
+
+function renderGrid(){
+  const list = filterCars();
+  const grid = $("#grid");
+  if(!list.length){
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--ink-3)">
+      没有找到匹配「${state.keyword}」的车型，换个关键词试试，或浏览下方热门车型。</div>`;
+    return;
+  }
+  grid.innerHTML = list.map((c,i)=>`
+    <article class="card reveal" data-id="${c.id}" style="transition-delay:${(i%3)*60}ms">
+      <div class="card-media">
+        <img src="${c.image}" alt="${c.brand} ${c.name}" loading="lazy">
+        <span class="card-tag">${c.segment}</span>
+      </div>
+      <div class="card-body">
+        <span class="card-brand">${c.brand}</span>
+        <h3 class="card-name">${c.name}</h3>
+        <p class="card-desc">${c.highlight}</p>
+        <div class="card-foot">
+          <span class="price">${c.price}</span>
+          <span class="card-arrow">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </span>
+        </div>
+      </div>
+    </article>`).join("");
+  grid.querySelectorAll(".card").forEach(card=>{
+    card.addEventListener("click",()=>openDetail(card.dataset.id));
+  });
+  observeReveals();
+}
+
+/* =====================================================================
+ * 详情视图
+ * =================================================================== */
+function openDetail(id){
+  const car = CARS.find(c=>c.id===id);
+  if(!car) return;
+  const grid = $("#detailGrid");
+  grid.innerHTML = `
+    <div class="detail-img reveal in">
+      <img src="${car.image}" alt="${car.brand} ${car.name}">
+    </div>
+    <div class="detail-info">
+      <div>
+        <span class="detail-eyebrow">${car.brand} · ${car.segment}</span>
+        <h1 class="detail-title">${car.name}</h1>
+        <p class="detail-highlight" style="margin-top:12px">${car.highlight}</p>
+      </div>
+      <div class="detail-price-box">
+        <div class="label">参考指导价</div>
+        <div class="price">${car.price}</div>
+        <div class="note">价格随地区与市场波动，以当地经销商实际报价为准</div>
+      </div>
+      <div class="spec-panel">
+        <h3>核心参数</h3>
+        <div class="spec-list">
+          ${car.specs.map(s=>`<div class="spec-item"><span class="k">${s.k}</span><span class="v">${s.v}</span></div>`).join("")}
+        </div>
+      </div>
+      <div class="pros-cons">
+        <div class="pc-card good">
+          <h3><span class="pc-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>优点</h3>
+          <ul>${car.pros.map(p=>`<li><span class="pc-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>${p}</li>`).join("")}</ul>
+        </div>
+        <div class="pc-card bad">
+          <h3><span class="pc-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span>需要留意</h3>
+          <ul>${car.cons.map(p=>`<li><span class="pc-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span>${p}</li>`).join("")}</ul>
+        </div>
+      </div>
+      <div class="suitable"><strong>适合人群：</strong>${car.suitable}</div>
+    </div>`;
+  switchView("detail");
+  history.replaceState(null,"","#car="+car.id);
+  window.scrollTo({top:0,behavior:"auto"});
+}
+
+function switchView(name){
+  $("#view-home").classList.toggle("active",name==="home");
+  $("#view-detail").classList.toggle("active",name==="detail");
+}
+
+/* =====================================================================
+ * 搜索与建议下拉
+ * =================================================================== */
+let activeIdx = -1;
+
+function renderSuggest(kw){
+  const list = CARS.filter(c=>matchCar(c,kw)).slice(0,6);
+  const box = $("#suggest");
+  if(!kw){ box.classList.remove("open"); return; }
+  if(!list.length){
+    box.innerHTML = `<div class="suggest-empty">未找到匹配车型，换个关键词试试</div>`;
+  }else{
+    box.innerHTML = list.map((c,i)=>`
+      <div class="suggest-item ${i===activeIdx?"active":""}" data-id="${c.id}">
+        <img class="si-img" src="${c.image}" alt="">
+        <div><div class="si-name">${c.brand} ${c.name}</div><div class="si-meta">${c.segment} · ${c.price}</div></div>
+      </div>`).join("");
+  }
+  box.classList.add("open");
+  box.querySelectorAll(".suggest-item").forEach(it=>{
+    it.addEventListener("click",()=>{ closeSuggest(); openDetail(it.dataset.id); });
+  });
+}
+
+function closeSuggest(){ $("#suggest").classList.remove("open"); activeIdx=-1; }
+
+function doSearch(){
+  const kw = $("#searchInput").value.trim();
+  state.keyword = kw;
+  closeSuggest();
+  switchView("home");
+  renderGrid();
+  // 滚动到车型库（不使用 scrollIntoView）
+  const bar = $("#filters");
+  const y = bar.getBoundingClientRect().top + window.pageYOffset - 70;
+  window.scrollTo({top:y,behavior:"smooth"});
+}
+
+/* =====================================================================
+ * 滚动进场动效 + Hero 视差
+ * =================================================================== */
+let revealObserver;
+function observeReveals(){
+  if(!("IntersectionObserver" in window)){
+    document.querySelectorAll(".reveal").forEach(el=>el.classList.add("in"));
+    return;
+  }
+  revealObserver = revealObserver || new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add("in"); revealObserver.unobserve(e.target); }
+    });
+  },{threshold:.12});
+  document.querySelectorAll(".reveal:not(.in)").forEach(el=>revealObserver.observe(el));
+}
+
+function parallax(){
+  const img = document.querySelector("#heroBg img");
+  if(!img) return;
+  const y = window.pageYOffset;
+  if(y < window.innerHeight){ img.style.transform = `translateY(${y*0.18}px)`; }
+}
+
+/* =====================================================================
+ * 事件绑定与路由
+ * =================================================================== */
+function bindEvents(){
+  $("#searchBtn").addEventListener("click",doSearch);
+  $("#navSearch").addEventListener("click",()=>{
+    switchView("home");
+    $("#searchInput").focus();
+    const y = $("#home").getBoundingClientRect().top + window.pageYOffset;
+    window.scrollTo({top:y,behavior:"smooth"});
+  });
+  $("#backBtn").addEventListener("click",()=>{
+    history.replaceState(null,"","#home");
+    switchView("home");
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+
+  const input = $("#searchInput");
+  input.addEventListener("input",()=>{
+    activeIdx=-1;
+    renderSuggest(input.value.trim());
+  });
+  input.addEventListener("keydown",(e)=>{
+    const items = [...$("#suggest").querySelectorAll(".suggest-item")];
+    if(e.key==="Enter"){
+      if(activeIdx>=0 && items[activeIdx]){ openDetail(items[activeIdx].dataset.id); }
+      else doSearch();
+    }else if(e.key==="ArrowDown" && items.length){
+      e.preventDefault(); activeIdx=(activeIdx+1)%items.length; renderSuggest(input.value.trim());
+    }else if(e.key==="ArrowUp" && items.length){
+      e.preventDefault(); activeIdx=(activeIdx-1+items.length)%items.length; renderSuggest(input.value.trim());
+    }else if(e.key==="Escape"){ closeSuggest(); }
+  });
+  document.addEventListener("click",(e)=>{
+    if(!e.target.closest(".search-box")) closeSuggest();
+  });
+
+  // 导航锚点
+  document.querySelectorAll("[data-nav]").forEach(a=>{
+    a.addEventListener("click",(ev)=>{
+      const target = a.dataset.nav;
+      if(target==="home"){ switchView("home"); window.scrollTo({top:0,behavior:"smooth"}); }
+      else{
+        switchView("home");
+        const el = document.getElementById(target);
+        if(el){ const y = el.getBoundingClientRect().top + window.pageYOffset - 70; window.scrollTo({top:y,behavior:"smooth"}); }
+      }
+    });
+  });
+
+  window.addEventListener("scroll",parallax,{passive:true});
+
+  // hash 路由：#car=id
+  window.addEventListener("hashchange",route);
+}
+
+function route(){
+  const h = location.hash;
+  const m = h.match(/#car=([\w-]+)/);
+  if(m){ const car = CARS.find(c=>c.id===m[1]); if(car) openDetail(car.id); }
+  else{ switchView("home"); }
+}
+
+/* =====================================================================
+ * 启动
+ * =================================================================== */
+renderChips();
+renderFilters();
+renderGrid();
+bindEvents();
+route();
+observeReveals();
+</script>
+</body>
+</html>
